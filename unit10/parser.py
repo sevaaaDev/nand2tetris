@@ -29,7 +29,9 @@ class Parser:
         return self.lastToken
 
     def eat(self):
+        newTok = self.lastToken
         self.lastToken = None
+        return newTok 
 
     def check(self, *tok: str):
         for t in tok:
@@ -40,9 +42,7 @@ class Parser:
     def expect(self, *tok: str) -> str:
         if not self.check(*tok):
             raise SyntaxError(f"expecting: {tok}, got: {self.lastToken[1]}")
-        newTok = self.peek()
-        self.eat()
-        return newTok
+        return self.eat()
 
     def expectRule(self, rule, msg):
         res = rule()
@@ -58,8 +58,9 @@ class Parser:
         if not self.check(tokens.CLASS):
             return
         self.eat()
-        self.expect(tokens.IDENTIFIER)
+        class_name = self.expect(tokens.IDENTIFIER)
         self.expect(tokens.LEFT_BRACE)
+        self.owriter.set_class(class_name[1])
         self.jack_classVarDec()
         self.jack_subroutineDec()
         return True
@@ -82,9 +83,10 @@ class Parser:
         if not self.check(tokens.CONSTRUCTOR, tokens.METHOD, tokens.FUNCTION):
             return
         while self.check(tokens.CONSTRUCTOR, tokens.METHOD, tokens.FUNCTION):
-            self.eat()
-            self.expect(*Parser.TYPE, tokens.VOID)
-            self.expect(tokens.IDENTIFIER)
+            kind = self.eat()
+            fun_type = self.expect(*Parser.TYPE, tokens.VOID)
+            fun_name = self.expect(tokens.IDENTIFIER)
+            # TODO: find a way to combine those data with body data
             self.expect(tokens.LEFT_PAREN)
             self.jack_paramList()
             self.expect(tokens.RIGHT_PAREN)
@@ -99,6 +101,7 @@ class Parser:
             self.eat()
             self._var_dec()
             self.expect(tokens.SEMICOLON)
+        # TODO: here where we write function name nlocal
         self.jack_statements()
         self.expect(tokens.RIGHT_BRACE)
         return True
@@ -106,10 +109,13 @@ class Parser:
     def _var_dec(self):
         self.expect(*Parser.TYPE)
         self.expect(tokens.IDENTIFIER)
+        # count local
         while self.check(tokens.COMMA):
             self.eat()
             self.expect(tokens.IDENTIFIER)
-            self.eat()
+            # TODO: count local
+            # TODO: declare var in sym table
+            # self.eat() # WARN: why is this here?
 
     def jack_paramList(self):
         if not self.check(*Parser.TYPE):
@@ -120,6 +126,7 @@ class Parser:
             self.eat()
             self.expect(*Parser.TYPE)
             self.expect(tokens.IDENTIFIER)
+            # TODO: declare arg to sym table
         return True
 
     def jack_statements(self):
