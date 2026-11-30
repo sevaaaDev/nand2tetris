@@ -1,0 +1,14 @@
+parser.py:170: ### TODO: genLabel must work
+    parser.py:162: # PROC: if
+    parser.py:162: # PROC: while
+parser.py:89:  # TODO: find a way to combine those data with body data
+parser.py:104: # TODO: here where we write function name nlocal
+parser.py:116: # TODO: count local
+parser.py:117: # TODO: declare var in sym table
+parser.py:129: # TODO: declare arg to sym table
+parser.py:69:  # TODO: var dec
+parser.py:80:  # TODO: function
+parser.py:81:  # TODO: method
+parser.py:82:  # TODO: constructor
+parser.py:140: # TODO: let
+parser.py:282: # TODO: STRING
