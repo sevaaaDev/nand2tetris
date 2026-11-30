@@ -188,16 +188,28 @@ class Parser:
         return True
 
     def jack_while(self):
-        # TODO: while
         if not self.check(tokens.WHILE):
             return
         self.eat()
+
+        l1 = self.owriter.genLabel()
+        l2 = self.owriter.genLabel()
+        self.owriter.write_label(l1)
+        
         self.expect(tokens.LEFT_PAREN)
         self.expectRule(self.jack_expr, "expecting expression")
         self.expect(tokens.RIGHT_PAREN)
+
+        self.owriter.write_op("not")
+        self.owriter.write_ifgoto(l2)
+
         self.expect(tokens.LEFT_BRACE)
         self.expectRule(self.jack_statements, "expecting statements")
         self.expect(tokens.RIGHT_BRACE)
+
+        self.owriter.write_goto(l1)
+
+        self.owriter.write_label(l2)
         return True
 
     def jack_do(self):
@@ -221,7 +233,6 @@ class Parser:
         return True
 
     def jack_subroutineCall(self, ident):
-        # TODO: call
         dot = False
         if self.check(tokens.DOT):
             dot = True
@@ -230,6 +241,8 @@ class Parser:
             try:
                 var = self.owriter.sym_table.lookup(ident[1])
                 class_name = var[2]
+                self.owriter.narg.i()
+                self.owriter.write_push("pointer", "0")
             except:
                 class_name = ident[1]
         if dot:
@@ -249,13 +262,14 @@ class Parser:
     def jack_exprList(self):
         if self.jack_expr() is None:
             return
+        self.owriter.narg.i()
         while self.check(tokens.COMMA):
             self.eat()
             self.expectRule(self.jack_expr, "expecting expression")
+            self.owriter.narg.i()
         return True
 
     def jack_expr(self):
-        # TODO: expr
         if self.jack_term() is None:
             return
         while self.check(*Parser.OP):
@@ -291,7 +305,6 @@ class Parser:
             self.eat()
             return True
         if self.check(tokens.IDENTIFIER):
-            # TODO: var
             var_name = self.peek()
             self.eat()
             if self.jack_subroutineCall(var_name):
