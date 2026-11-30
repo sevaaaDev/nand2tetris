@@ -260,8 +260,7 @@ class Parser:
         while self.check(*Parser.OP):
             op = self.eat()
             self.expectRule(self.jack_term, "expecting expression")
-            ## TODO: jack op to vm op
-            self.owriter.write_op()
+            self.owriter.write_op(op[0])
         return True
 
     def jack_term(self):
@@ -275,7 +274,7 @@ class Parser:
             return True
         if self.check(tokens.TRUE):
             self.owriter.write_push("constant", "1")
-            self.owriter.write_op("neg")
+            self.owriter.write_op("--")
             self.eat()
             return True
         if self.check(tokens.FALSE):
@@ -302,7 +301,7 @@ class Parser:
                 self.eat()
                 self.expectRule(self.jack_expr, "expecting expression")
                 self.expect(tokens.RIGHT_BRACKET)
-                self.owriter.write_op("add")
+                self.owriter.write_op("+")
                 self.owriter.write_pop("pointer", "1")
                 self.owriter.write_push("that", "0")
             return True
@@ -315,9 +314,9 @@ class Parser:
             kind = self.eat()
             self.expectRule(self.jack_term, "expecting expression")
             if kind[0] == tokens.NEGATE:
-                self.owriter.write_op("not") 
+                self.owriter.write_op("~") 
             if kind[0] == tokens.MINUS:
-                self.owriter.write_op("neg") 
+                self.owriter.write_op("--") 
             return True
         return 
 
