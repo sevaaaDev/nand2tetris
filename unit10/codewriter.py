@@ -1,8 +1,83 @@
+import tokens
+
+# var is (segment, n, type)
+
+class Counter():
+    def __init__(self, start = 0):
+        self._i = start
+
+    def reset(self, to = 0):
+        self._i = to
+
+    def i(self):
+        i = self._i
+        self._i += 1
+        return i
+
+class SymbolTable:
+    def __init__(self):
+        self._table = [{}, {}]
+        self._local_counter = Counter()
+        self._arg_counter = Counter()
+        self._static_counter = Counter()
+        self._field_counter = Counter()
+
+    def reset_local(self):
+        self._table[1] = {}
+        self._local_counter.reset()
+        self._arg_counter.reset(1)
+
+    def defineClass(self, name, segment):
+        pass
+
+    def defineLocal(self, name, segment, type):
+        if name in self._table[1]:
+            raise LookupError(f"{name} already defined in scope")
+        if segment == "argument":
+            self._table[1][name] = (segment, self._arg_counter.i(), type)
+        if segment == "local":
+            self._table[1][name] = (segment, self._local_counter.i(), type)
+
+    def _lookup_class(self, name):
+        if name in self._table[0]:
+            return self._table[0][name]
+        return None
+
+    def _lookup_local(self, name):
+        if name in self._table[1]:
+            return self._table[1][name]
+        return None
+
+    def lookup(self, name):
+        var = self._lookup_local(name)
+        if var is None:
+            var = self._lookup_class(name)
+        if var is None:
+            raise LookupError(f"no var named {name}")
+        return var
+
+    def localCount(self):
+        pass
+
+
+JACK_OP_to_VM_OP = {
+    tokens.PLUS: "add",
+    tokens.STAR: "mult",
+    tokens.MINUS: "sub",
+    tokens.SLASH: "div",
+    tokens.AMPERSAND: "and",
+    tokens.PIPE: "or",
+    tokens.GREATER: "gt",
+    tokens.LESS: "lt",
+    tokens.EQUAL: "eq",
+    tokens.NEGATE: "not",
+}
+
 class CodeWriter:
     def __init__(self, outfile):
         self._o = outfile 
         self._class = ""
-        self._var_table = []
+        self.sym_table = SymbolTable()
 
     def w(self, *code):
         for c in code:
@@ -15,3 +90,20 @@ class CodeWriter:
     def write_pop(self, segment, n):
         self.w(f"pop {segment} {n}")
 
+    def write_op(self, op):
+        if op == tokens.STAR:
+            # TODO: call Math.multiply 2
+            pass
+        if op == tokens.SLASH:
+            # TODO: Math.divide 2
+            pass
+        if op == "--":
+            self.w("neg")
+            return
+        self.w(f"{JACK_OP_to_VM_OP[op]}")
+
+    def write_call(self, name):
+        self.w(f"TODO: call {name} nargs")
+
+    def write_call_this(self, name):
+        self.w(f"TODO: call cur_class.{name} nargs")
