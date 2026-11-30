@@ -204,7 +204,8 @@ class Parser:
         if not self.check(tokens.DO):
             return
         self.eat()
-        self.expectRule(self.jack_subroutineCall, "expecting subroutine call")
+        var_name = self.expect(tokens.IDENTIFIER)
+        self.expectRule(self.jack_subroutineCall, "expecting subroutine call", var_name)
         self.expect(tokens.SEMICOLON)
         self.owriter.write_pop("temp", "0")
         return True
