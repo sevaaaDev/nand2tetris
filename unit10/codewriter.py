@@ -78,6 +78,10 @@ class CodeWriter:
         self._o = outfile 
         self._class = ""
         self.sym_table = SymbolTable()
+        self.narg = Counter()
+
+    def set_class(self, name):
+        self._class = name
 
     def w(self, *code):
         for c in code:
@@ -92,18 +96,23 @@ class CodeWriter:
 
     def write_op(self, op):
         if op == tokens.STAR:
-            # TODO: call Math.multiply 2
-            pass
+            self.w("call Math.multiply 2")
+            return
         if op == tokens.SLASH:
-            # TODO: Math.divide 2
-            pass
+            self.w("call Math.divide 2")
+            return
         if op == "--":
             self.w("neg")
             return
         self.w(f"{JACK_OP_to_VM_OP[op]}")
 
     def write_call(self, name):
-        self.w(f"TODO: call {name} nargs")
+        self.w(f"call {name} {self.narg.i()}")
+        self.narg.reset()
 
     def write_call_this(self, name):
-        self.w(f"TODO: call cur_class.{name} nargs")
+        self.w(f"call {self._class}.{name} {self.narg.i()}")
+        self.narg.reset()
+
+    def write_return(self):
+        self.w("return")
