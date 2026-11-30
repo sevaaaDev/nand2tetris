@@ -44,8 +44,8 @@ class Parser:
             raise SyntaxError(f"expecting: {tok}, got: {self.lastToken[1]}")
         return self.eat()
 
-    def expectRule(self, rule, msg):
-        res = rule()
+    def expectRule(self, rule, msg, *arg):
+        res = rule(*arg)
         if res is None:
             raise SyntaxError(msg)
         return res
@@ -219,21 +219,30 @@ class Parser:
         self.owriter.write_return()
         return True
 
-    def jack_subroutineCall(self):
+    def jack_subroutineCall(self, ident):
         # TODO: call
-        if not self.check(tokens.IDENTIFIER):
-            return
-        ident = self.eat()
+        dot = False
         if self.check(tokens.DOT):
+            dot = True
             self.eat()
             ident2 = self.expect(tokens.IDENTIFIER)
-            ## TODO: ident may be class name
-            ## lookup ident
-            ## if exist, ClassName = typeof(ident)
-            ## else ClassName = ident
-        self.expect(tokens.LEFT_PAREN)
+            try:
+                var = self.owriter.sym_table.lookup(ident[1])
+                class_name = var[2]
+            except:
+                class_name = ident[1]
+        if dot:
+            self.expect(tokens.LEFT_PAREN)
+        elif self.check(tokens.LEFT_PAREN):
+            self.eat()
+        else:
+            return
         self.jack_exprList()
         self.expect(tokens.RIGHT_PAREN)
+        if dot:
+            self.owriter.write_call(f"{class_name}.{ident2[1]}")
+        else:
+            self.owriter.write_call_this(f"{ident[1]}")
         return True
 
     def jack_exprList(self):
@@ -283,9 +292,12 @@ class Parser:
             return True
         if self.check(tokens.IDENTIFIER):
             # TODO: var
-            ident = self.eat()
-            ## TODO: lookup var
-            self.owriter.write_push("")
+            var_name = self.peek()
+            self.eat()
+            if self.jack_subroutineCall(var_name):
+                return True
+            var = self.owriter.sym_table.lookup(var_name[1])
+            self.owriter.write_push(var[0], var[1])
             if self.check(tokens.LEFT_BRACKET):
                 self.eat()
                 self.expectRule(self.jack_expr, "expecting expression")
@@ -293,8 +305,6 @@ class Parser:
                 self.owriter.write_op("add")
                 self.owriter.write_pop("pointer", "1")
                 self.owriter.write_push("that", "0")
-            return True
-        if self.jack_subroutineCall():
             return True
         if self.check(tokens.LEFT_PAREN):
             self.eat()
