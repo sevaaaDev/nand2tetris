@@ -1,1 +1,3 @@
 __pycache__/
+*.vm
+!*.vm.base
