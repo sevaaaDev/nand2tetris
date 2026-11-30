@@ -1,0 +1,6 @@
+// TEST: return;
+push constant 0
+return
+// TEST: return 3;
+push constant 3
+return

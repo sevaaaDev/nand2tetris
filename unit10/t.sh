@@ -10,7 +10,7 @@ for f in $test_list; do
     fi
     ! diff -u $f.vm.base $f.vm && {
         read -r -n 1 -p "Update? [y/N] " answer
-        [[ $answer == [Yy] ]] && cp "$f.vm" "$f.vm.base" && echo hell
+        [[ $answer == [Yy] ]] && cp "$f.vm" "$f.vm.base" && printf "\nupdated $f.vm.base\n"
     }
 done
 

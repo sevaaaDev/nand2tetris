@@ -1,0 +1,7 @@
+// TEST: do foo();
+call Main.foo 0
+pop temp 0
+// TEST: do foo.bar();
+push pointer 0
+call int.bar 1
+pop temp 0
