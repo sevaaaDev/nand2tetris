@@ -1,1 +1,31 @@
-
+// TEST: let foo = 1;
+// = integer =
+push constant 1
+pop local 0
+// TEST: let bar[0] = 1;
+push local 1
+// = integer =
+push constant 0
+add
+pop temp 1
+// = integer =
+push constant 1
+push temp 1
+pop pointer 1
+pop that 0
+// TEST: let bar[1] = bar[0];
+push local 1
+// = integer =
+push constant 1
+add
+pop temp 1
+// = var =
+push local 1
+// = integer =
+push constant 0
+add
+pop pointer 1
+push that 0
+push temp 1
+pop pointer 1
+pop that 0

@@ -1,1 +1,34 @@
-
+// TEST: if (true) { return 1+2; }
+// === IF === 
+// = true =
+push constant 1
+neg
+not
+if-goto ELSE__Main.foo.0
+// = integer =
+push constant 1
+// = integer =
+push constant 2
+add
+return
+goto IF__Main.foo.1
+label ELSE__Main.foo.0
+label IF__Main.foo.1
+// === ENDIF === 
+// TEST: if (true) {return 1;} else {return 2;}
+// === IF === 
+// = true =
+push constant 1
+neg
+not
+if-goto ELSE__Main.foo.0
+// = integer =
+push constant 1
+return
+goto IF__Main.foo.1
+label ELSE__Main.foo.0
+// = integer =
+push constant 2
+return
+label IF__Main.foo.1
+// === ENDIF === 

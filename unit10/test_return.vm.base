@@ -2,5 +2,6 @@
 push constant 0
 return
 // TEST: return 3;
+// = integer =
 push constant 3
 return

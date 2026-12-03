@@ -8,7 +8,7 @@ for f in $test_list; do
     then
         cp $f.vm $f.vm.base
     fi
-    ! diff -u $f.vm.base $f.vm && {
+    ! diff --color=always -u $f.vm.base $f.vm && {
         read -r -n 1 -p "Update? [y/N] " answer
         [[ $answer == [Yy] ]] && cp "$f.vm" "$f.vm.base" && printf "\nupdated $f.vm.base\n"
     }

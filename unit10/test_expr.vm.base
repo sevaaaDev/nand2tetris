@@ -1,55 +1,84 @@
 // TEST: 1
+// = integer =
 push constant 1
 // TEST: foo
+// = var =
 push local 0
 // TEST: bar(3, 3+1)
+// == subroutine call ==
+push pointer 0
+// = integer =
 push constant 3
+// = integer =
 push constant 3
+// = integer =
 push constant 1
 add
-call Main.bar 2
+call Main.bar 3
 // TEST: bar()
-call Main.bar 0
+// == subroutine call ==
+push pointer 0
+call Main.bar 1
 // TEST: bar.baz()
+// == subroutine call ==
 call bar.baz 0
 // TEST: foo.bar()
+// == subroutine call ==
 push pointer 0
 call int.bar 1
 // TEST: null
+// = null =
 push constant 0
 // TEST: this
+// = this =
 push pointer 0
 // TEST: false
+// = false =
 push constant 0
 // TEST: true
+// = true =
 push constant 1
 neg
 // TEST: (5 + 10)
+// = integer =
 push constant 5
+// = integer =
 push constant 10
 add
 // TEST: -1
+// = integer =
 push constant 1
+// = neg =
 neg
 // TEST: ~true
+// = true =
 push constant 1
 neg
+// = not =
 not
 // TEST: 5 > (10 - 5)
+// = integer =
 push constant 5
+// = integer =
 push constant 10
+// = integer =
 push constant 5
 sub
 gt
 // TEST: foo[5]
+// = var =
 push local 0
+// = integer =
 push constant 5
 add
 pop pointer 1
 push that 0
 // TEST: foo[3 + 1]
+// = var =
 push local 0
+// = integer =
 push constant 3
+// = integer =
 push constant 1
 add
 add

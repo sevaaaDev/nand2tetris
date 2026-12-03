@@ -1,0 +1,25 @@
+// TEST: function int foo(int i) {return i + 1;}
+function Main.foo 0
+// = var =
+push argument 0
+// = integer =
+push constant 1
+add
+return
+// TEST: method void foo(boolean a) {return a;}
+function Main.foo 0
+push argument 0
+pop pointer 0
+// = var =
+push argument 1
+return
+// TEST: constructor Main new(int a, int b) {var int c; let c = a; return this;}
+function Main.new 1
+call Memory.Alloc 0
+pop pointer 0
+// = var =
+push argument 0
+pop local 0
+// = this =
+push pointer 0
+return

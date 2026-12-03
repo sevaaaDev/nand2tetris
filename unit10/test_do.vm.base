@@ -1,7 +1,10 @@
 // TEST: do foo();
-call Main.foo 0
+// == subroutine call ==
+push pointer 0
+call Main.foo 1
 pop temp 0
 // TEST: do foo.bar();
+// == subroutine call ==
 push pointer 0
 call int.bar 1
 pop temp 0

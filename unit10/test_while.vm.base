@@ -1,1 +1,14 @@
-
+// TEST: while (true) { return 1; }
+// === WHILE === 
+label WHILE__Main.foo.0
+// = true =
+push constant 1
+neg
+not
+if-goto WHILE__Main.foo.1
+// = integer =
+push constant 1
+return
+goto WHILE__Main.foo.0
+label WHILE__Main.foo.1
+// === ENDWHILE === 
