@@ -27,8 +27,19 @@ class SymbolTable:
         self._local_counter.reset()
         self._arg_counter.reset(1)
 
-    def defineClass(self, name, segment):
-        pass
+    def define(self, name, segment, type):
+        if segment == "static" or segment == "this":
+            self.defineClass(name, segment, type)
+        if segment == "local" or segment == "argument":
+            self.defineLocal(name, segment, type)
+
+    def defineClass(self, name, segment, type):
+        if name in self._table[0]:
+            raise LookupError(f"{name} already defined in scope")
+        if segment == "this":
+            self._table[0][name] = (segment, self._field_counter.i(), type)
+        if segment == "static":
+            self._table[0][name] = (segment, self._static_counter.i(), type)
 
     def defineLocal(self, name, segment, type):
         if name in self._table[1]:
@@ -56,8 +67,14 @@ class SymbolTable:
             raise LookupError(f"no var named {name}")
         return var
 
-    def localCount(self):
-        pass
+    def local_count(self):
+        return sum(1 for _, var in self._table[1].items() if var[0] == "local")
+    def arg_count(self):
+        return sum(1 for _, var in self._table[1].items() if var[0] == "argument")
+    def field_count(self):
+        return sum(1 for _, var in self._table[0].items() if var[0] == "this")
+    def class_count(self):
+        return sum(1 for _, var in self._table[0].items() if var[0] == "static")
 
 
 JACK_OP_to_VM_OP = {
@@ -75,13 +92,31 @@ JACK_OP_to_VM_OP = {
 
 class CodeWriter:
     def __init__(self, outfile):
+        self._c = False
         self._o = outfile 
         self._class = ""
+        self._fun_name = ""
+        self._fun_kind = ""
+        self._fun_return = ""
         self.sym_table = SymbolTable()
         self.narg = Counter()
+        self.label_counter = Counter()
 
     def set_class(self, name):
         self._class = name
+
+    def set_fun(self, name, kind, return_type):
+        self._fun_name = name
+        self._fun_kind = kind
+        self._fun_return= return_type
+        self.label_counter.reset()
+
+    def gen_label(self, prefix):
+        return f"{prefix}__{self._class}.{self._fun_name}.{self.label_counter.i()}"
+
+    def c(self, *code):
+        if self._c:
+            self.w(*code)
 
     def w(self, *code):
         for c in code:
@@ -116,3 +151,19 @@ class CodeWriter:
 
     def write_return(self):
         self.w("return")
+
+    def write_label(self, label):
+        self.w(f"label {label}")
+
+    def write_ifgoto(self, label):
+        self.w(f"if-goto {label}")
+
+    def write_goto(self, label):
+        self.w(f"goto {label}")
+
+    def write_fun(self):
+        self.w(f"function {self._class}.{self._fun_name} {self.sym_table.local_count()}")
+        if self._fun_kind == "method":
+            self.w("push argument 0", "pop pointer 0")
+        elif self._fun_kind == "constructor":
+            self.w(f"call Memory.Alloc {self.sym_table.field_count()}", "pop pointer 0")

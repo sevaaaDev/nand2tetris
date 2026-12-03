@@ -54,7 +54,6 @@ class Parser:
         return self.expectRule(self.jack_class, "expecting a class definition")
 
     def jack_class(self):
-        # TODO: class
         if not self.check(tokens.CLASS):
             return
         self.eat()
@@ -66,27 +65,25 @@ class Parser:
         return True
 
     def jack_classVarDec(self):
-        # TODO: var dec
         if not self.check(tokens.STATIC, tokens.FIELD):
             return
-        self.owriter.step_in_class()
         while self.check(tokens.STATIC, tokens.FIELD):
-            decType = self.eat()
-            self._var_dec()
+            kind = self.eat()
+            self._var_dec("this" if kind[1] == "field" else "static")
             self.expect(tokens.SEMICOLON)
         return True
 
     def jack_subroutineDec(self):
-        # TODO: function
-        # TODO: method
-        # TODO: constructor
         if not self.check(tokens.CONSTRUCTOR, tokens.METHOD, tokens.FUNCTION):
             return
         while self.check(tokens.CONSTRUCTOR, tokens.METHOD, tokens.FUNCTION):
             kind = self.eat()
             fun_type = self.expect(*Parser.TYPE, tokens.VOID)
             fun_name = self.expect(tokens.IDENTIFIER)
-            # TODO: find a way to combine those data with body data
+            self.owriter.set_fun(fun_name[1], kind[1], fun_type[1])
+            # this is to offset the arg n in method
+            if kind[1] == "method":
+                self.owriter.sym_table.define("", "argument", "void")
             self.expect(tokens.LEFT_PAREN)
             self.jack_paramList()
             self.expect(tokens.RIGHT_PAREN)
@@ -99,34 +96,33 @@ class Parser:
         self.eat()
         while self.check(tokens.VAR):
             self.eat()
-            self._var_dec()
+            self._var_dec("local")
             self.expect(tokens.SEMICOLON)
-        # TODO: here where we write function name nlocal
+        self.owriter.write_fun()
         self.jack_statements()
         self.expect(tokens.RIGHT_BRACE)
         return True
 
-    def _var_dec(self):
-        self.expect(*Parser.TYPE)
-        self.expect(tokens.IDENTIFIER)
-        # count local
+    def _var_dec(self, kind):
+        var_type = self.expect(*Parser.TYPE)
+        var_name = self.expect(tokens.IDENTIFIER)
+        self.owriter.sym_table.define(var_name[1], kind, var_type[1])
         while self.check(tokens.COMMA):
             self.eat()
-            self.expect(tokens.IDENTIFIER)
-            # TODO: count local
-            # TODO: declare var in sym table
-            # self.eat() # WARN: why is this here?
+            var_name = self.expect(tokens.IDENTIFIER)
+            self.owriter.sym_table.define(var_name[1], kind, var_type[1])
 
     def jack_paramList(self):
         if not self.check(*Parser.TYPE):
             return
-        self.eat()
-        self.expect(tokens.IDENTIFIER)
+        var_type = self.eat()
+        var_name = self.expect(tokens.IDENTIFIER)
+        self.owriter.sym_table.define(var_name[1], "argument", var_type[1])
         while self.check(tokens.COMMA):
             self.eat()
-            self.expect(*Parser.TYPE)
-            self.expect(tokens.IDENTIFIER)
-            # TODO: declare arg to sym table
+            var_type = self.expect(*Parser.TYPE)
+            var_name = self.expect(tokens.IDENTIFIER)
+            self.owriter.sym_table.define(var_name[1], "argument", var_type[1])
         return True
 
     def jack_statements(self):
@@ -137,70 +133,78 @@ class Parser:
         return True
 
     def jack_let(self):
-        # TODO: let
         is_array = False
         if not self.check(tokens.LET):
             return
-        var_name = self.eat()
-        self.expect(tokens.IDENTIFIER)
+        self.eat()
+        var_name = self.expect(tokens.IDENTIFIER)
+        try:
+            var = self.owriter.sym_table.lookup(var_name[1])
+        except:
+            raise LookupError(f"no var named {var_name[1]}")
         if self.check(tokens.LEFT_BRACKET):
-            is_array = True
             self.eat();
+            is_array = True
+            self.owriter.write_push(var[0], var[1])
             self.expectRule(self.jack_expr, "expecting expression")
+            self.owriter.write_op("+")
+            self.owriter.write_pop("temp", "1")
             self.expect(tokens.RIGHT_BRACKET)
         self.expect(tokens.EQUAL)
         self.expectRule(self.jack_expr, "expecting expression")
         if is_array:
+            self.owriter.write_push("temp", "1")
+            self.owriter.write_pop("pointer", "1")
             self.owriter.write_pop("that", "0")
         else:
-            ## pop lookup var
-            pass
+            self.owriter.write_pop(var[0], var[1])
         self.expect(tokens.SEMICOLON)
         return True
 
     def jack_if(self):
-        # TODO: if
         if not self.check(tokens.IF):
             return
         self.eat()
+        self.owriter.w("// === IF === ")
         self.expect(tokens.LEFT_PAREN)
         self.expectRule(self.jack_expr, "expecting expression")
         self.expect(tokens.RIGHT_PAREN)
 
-        ### TODO: genLabel must work
-        label1 = self.owriter.genLabel()
-        label2 = self.owriter.genLabel()
+        label1 = self.owriter.gen_label("ELSE")
+        label2 = self.owriter.gen_label("IF")
 
-        self.owriter.write_op("not")
+        self.owriter.write_op("~")
         self.owriter.write_ifgoto(label1)
 
         self.expect(tokens.LEFT_BRACE)
         self.expectRule(self.jack_statements, "expecting statements")
         self.expect(tokens.RIGHT_BRACE)
+        self.owriter.write_goto(label2)
+        self.owriter.write_label(label1)
         if self.check(tokens.ELSE):
-            self.owriter.write_goto(label2)
             self.eat()
-            self.owriter.write_label(label1)
             self.expect(tokens.LEFT_BRACE)
             self.expectRule(self.jack_statements, "expecting statements")
             self.expect(tokens.RIGHT_BRACE)
         self.owriter.write_label(label2)
+        self.owriter.w("// === ENDIF === ")
         return True
 
     def jack_while(self):
         if not self.check(tokens.WHILE):
             return
         self.eat()
+        self.owriter.w("// === WHILE === ")
 
-        l1 = self.owriter.genLabel()
-        l2 = self.owriter.genLabel()
+        l1 = self.owriter.gen_label("WHILE")
+        l2 = self.owriter.gen_label("WHILE")
         self.owriter.write_label(l1)
         
         self.expect(tokens.LEFT_PAREN)
         self.expectRule(self.jack_expr, "expecting expression")
         self.expect(tokens.RIGHT_PAREN)
 
-        self.owriter.write_op("not")
+        self.owriter.write_op("~")
         self.owriter.write_ifgoto(l2)
 
         self.expect(tokens.LEFT_BRACE)
@@ -210,6 +214,7 @@ class Parser:
         self.owriter.write_goto(l1)
 
         self.owriter.write_label(l2)
+        self.owriter.w("// === ENDWHILE === ")
         return True
 
     def jack_do(self):
@@ -234,7 +239,7 @@ class Parser:
 
     def jack_subroutineCall(self, ident):
         dot = False
-        method = False
+        method = True
         if self.check(tokens.DOT):
             dot = True
             self.eat()
@@ -242,15 +247,16 @@ class Parser:
             try:
                 var = self.owriter.sym_table.lookup(ident[1])
                 class_name = var[2]
-                method = True
             except:
                 class_name = ident[1]
+                method = False
         if dot:
             self.expect(tokens.LEFT_PAREN)
         elif self.check(tokens.LEFT_PAREN):
             self.eat()
         else:
             return
+        self.owriter.w("// == subroutine call ==")
         if method:
             self.owriter.narg.i()
             self.owriter.write_push("pointer", "0")
@@ -283,6 +289,7 @@ class Parser:
 
     def jack_term(self):
         if self.check(tokens.INTEGER):
+            self.owriter.w("// = integer =")
             integer = self.eat()
             self.owriter.write_push("constant", integer[1])
             return True
@@ -291,19 +298,23 @@ class Parser:
             self.eat()
             return True
         if self.check(tokens.TRUE):
+            self.owriter.w("// = true =")
             self.owriter.write_push("constant", "1")
             self.owriter.write_op("--")
             self.eat()
             return True
         if self.check(tokens.FALSE):
+            self.owriter.w("// = false =")
             self.owriter.write_push("constant", "0")
             self.eat()
             return True
         if self.check(tokens.NULL):
+            self.owriter.w("// = null =")
             self.owriter.write_push("constant", "0")
             self.eat()
             return True
         if self.check(tokens.THIS):
+            self.owriter.w("// = this =")
             self.owriter.write_push("pointer", "0")
             self.eat()
             return True
@@ -313,6 +324,7 @@ class Parser:
             if self.jack_subroutineCall(var_name):
                 return True
             var = self.owriter.sym_table.lookup(var_name[1])
+            self.owriter.w("// = var =")
             self.owriter.write_push(var[0], var[1])
             if self.check(tokens.LEFT_BRACKET):
                 self.eat()
@@ -331,8 +343,10 @@ class Parser:
             kind = self.eat()
             self.expectRule(self.jack_term, "expecting expression")
             if kind[0] == tokens.NEGATE:
+                self.owriter.w("// = not =")
                 self.owriter.write_op("~") 
             if kind[0] == tokens.MINUS:
+                self.owriter.w("// = neg =")
                 self.owriter.write_op("--") 
             return True
         return 
