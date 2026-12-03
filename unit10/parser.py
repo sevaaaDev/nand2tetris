@@ -1,6 +1,5 @@
 from lexer import Lexer
 import tokens
-from codewriter import CodeWriter
 
 class OutputWriter:
     def __init__(self):

@@ -1,26 +1,26 @@
 from lexer import Lexer
 from parser import Parser
+from codewriter import CodeWriter
+from pathlib import Path
+import argparse
+
 def main():
-    filestr = """class Foo {
-    static int bar, baz, quma;
-    static char doof, moo, lom;
-    method void foo(int a, int b, char c) {
-        var int damar, woomp;
-        return 1;
-    }
-    method void foo(int a, int b, char c) {
-        return 1;
-    }
-    method void foo(int a, int b, char c) {
-        var int damar;
-        var char moora;
-    }
-    """
-    lex = Lexer(filestr)
-    parse = Parser(lex)
-    try:
-        parse.main()
-    except SyntaxError as e:
-        print(e)
+    parse = argparse.ArgumentParser()
+    parse.add_argument('files', nargs='+')
+    args = parse.parse_args()
+
+    files = args.files
+    outfiles = [Path(f).with_suffix(".vm") for f in files]
+    io_files = zip(files, outfiles)
+
+    for i, o in io_files:
+        with open(i) as input, open(o, "w") as output:
+            lex = Lexer(input.read())
+            c = CodeWriter(output)
+            parse = Parser(lex, c)
+            try:
+                parse.main()
+            except SyntaxError as e:
+                print(e)
 
 main()
