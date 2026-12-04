@@ -26,7 +26,23 @@ class Lexer():
         tok: str = ""
         while (self.hasMoreChar()):
             c: str = self.nextChar()
-            # TODO: handle comment // comment /* comment */
+            # handle comment // comment /* comment */
+            if c == "/" and self.peek() == "/":
+                while self.hasMoreChar() and self.peek() != "\n":
+                    self.nextChar()
+                continue
+            # TODO: may benefit from better peek() eat()
+            if c == "/" and self.peek() == "*":
+                self.nextChar()
+                while self.hasMoreChar():
+                    if self.peek() == "*":
+                        self.nextChar()
+                        if self.peek() == "/":
+                            self.nextChar()
+                            break
+                        continue
+                    self.nextChar()
+                continue
             if c == '"':
                 while is_string(self.peek()):
                     c = self.nextChar()
@@ -35,6 +51,7 @@ class Lexer():
                     raise SyntaxError("missing quotes for string")
                 self.nextChar()
                 return (tokens.STRING, tok)
+            # TODO: handle linenum and column for each token
             if c == " " or c == '\n' or c == '\t':
                 continue
             if c in tokens.symbol_map:

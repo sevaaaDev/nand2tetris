@@ -1,5 +1,6 @@
+/* this jack program is meant as a test */
 class Main {
-    static int a, b, c;
+    static int a, b, c; // static variable to hold the value we want to check
     function void main() {
         var Counter count;
         let count = Counter.new();
@@ -8,6 +9,7 @@ class Main {
         return;
     }
 
+    /* testing while loop and counter */
     function void testWhile() {
         var int i;
         let i = 0;
@@ -18,6 +20,7 @@ class Main {
         return;
     }
 
+    /* testing nested if */
     function void testIf(boolean _a, boolean _b) {
         if (_a) {
             if (_b) {
