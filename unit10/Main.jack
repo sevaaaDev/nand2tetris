@@ -1,7 +1,10 @@
 class Main {
     static int a, b, c;
     function void main() {
-        do Main.testWhile();
+        var Counter count;
+        let count = Counter.new();
+        do count.inc();
+        let a = count.current();
         return;
     }
 
