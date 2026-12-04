@@ -15,7 +15,8 @@ push argument 1
 return
 // TEST: constructor Main new(int a, int b) {var int c; let c = a; return this;}
 function Main.new 1
-call Memory.Alloc 0
+push constant 0
+call Memory.alloc 1
 pop pointer 0
 // = var =
 push argument 0

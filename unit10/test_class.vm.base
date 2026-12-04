@@ -21,7 +21,8 @@ class Main {
     }
 }
 function Main.new 0
-call Memory.Alloc 3
+push constant 3
+call Memory.alloc 1
 pop pointer 0
 // = integer =
 push constant 1
