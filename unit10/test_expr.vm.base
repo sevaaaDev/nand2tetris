@@ -84,3 +84,16 @@ add
 add
 pop pointer 1
 push that 0
+// TEST: "hello"
+push constant 5
+call String.new 1
+push constant 104
+call String.appendChar 2
+push constant 101
+call String.appendChar 2
+push constant 108
+call String.appendChar 2
+push constant 108
+call String.appendChar 2
+push constant 111
+call String.appendChar 2

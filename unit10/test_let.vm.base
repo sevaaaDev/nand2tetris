@@ -29,3 +29,15 @@ push that 0
 push temp 1
 pop pointer 1
 pop that 0
+// TEST: let foo = "hell";
+push constant 4
+call String.new 1
+push constant 104
+call String.appendChar 2
+push constant 101
+call String.appendChar 2
+push constant 108
+call String.appendChar 2
+push constant 108
+call String.appendChar 2
+pop local 0
