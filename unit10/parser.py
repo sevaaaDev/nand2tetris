@@ -294,7 +294,12 @@ class Parser:
             return True
         if self.check(tokens.STRING):
             # TODO: STRING
-            self.eat()
+            # push len
+            # call String.new
+            # push char
+            # call String.append
+            string = self.eat()
+            self.owriter.handle_string(string[1])
             return True
         if self.check(tokens.TRUE):
             self.owriter.w("// = true =")

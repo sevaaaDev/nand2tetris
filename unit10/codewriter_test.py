@@ -4,7 +4,7 @@ from codewriter import CodeWriter
 
 def test_expr():
     print("test_expr")
-    terms = ["1", "foo", "bar(3, 3+1)", "bar()", "bar.baz()", "foo.bar()", "null", "this", "false", "true", "(5 + 10)", "-1", "~true", "5 > (10 - 5)", "foo[5]", "foo[3 + 1]"]
+    terms = ["1", "foo", "bar(3, 3+1)", "bar()", "bar.baz()", "foo.bar()", "null", "this", "false", "true", "(5 + 10)", "-1", "~true", "5 > (10 - 5)", "foo[5]", "foo[3 + 1]", '"hello"']
     with open("test_expr.vm", "w") as f:
         for t in terms:
             f.write(f"// TEST: {t}\n")
@@ -17,7 +17,7 @@ def test_expr():
 
 def test_let():
     print("test_let")
-    test = ["let foo = 1;", "let bar[0] = 1;", "let bar[1] = bar[0];"]
+    test = ["let foo = 1;", "let bar[0] = 1;", "let bar[1] = bar[0];", 'let foo = "hell";']
     with open("test_let.vm", "w") as f:
         for t in test:
             f.write(f"// TEST: {t}\n")

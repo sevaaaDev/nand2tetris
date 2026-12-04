@@ -167,3 +167,8 @@ class CodeWriter:
             self.w("push argument 0", "pop pointer 0")
         elif self._fun_kind == "constructor":
             self.w(f"call Memory.Alloc {self.sym_table.field_count()}", "pop pointer 0")
+
+    def handle_string(self, string):
+        self.w(f"push constant {len(string)}", "call String.new 1")
+        for c in string:
+            self.w(f"push constant {ord(c)}", "call String.appendChar 2")
