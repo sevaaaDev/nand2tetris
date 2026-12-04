@@ -24,7 +24,7 @@ call Main.bar 1
 call bar.baz 0
 // TEST: foo.bar()
 // == subroutine call ==
-push pointer 0
+push local 0
 call int.bar 1
 // TEST: null
 // = null =

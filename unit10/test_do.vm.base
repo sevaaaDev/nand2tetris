@@ -5,6 +5,6 @@ call Main.foo 1
 pop temp 0
 // TEST: do foo.bar();
 // == subroutine call ==
-push pointer 0
+push local 0
 call int.bar 1
 pop temp 0

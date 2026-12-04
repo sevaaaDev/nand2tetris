@@ -239,6 +239,7 @@ class Parser:
     def jack_subroutineCall(self, ident):
         dot = False
         method = True
+        var = ("pointer", "0", "")
         if self.check(tokens.DOT):
             dot = True
             self.eat()
@@ -258,7 +259,7 @@ class Parser:
         self.owriter.w("// == subroutine call ==")
         if method:
             self.owriter.narg.i()
-            self.owriter.write_push("pointer", "0")
+            self.owriter.write_push(var[0], var[1])
         self.jack_exprList()
         self.expect(tokens.RIGHT_PAREN)
         if dot:
