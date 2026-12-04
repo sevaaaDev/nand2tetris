@@ -35,7 +35,7 @@ class Lexer():
                     raise SyntaxError("missing quotes for string")
                 self.nextChar()
                 return (tokens.STRING, tok)
-            if c == " " or c == '\n':
+            if c == " " or c == '\n' or c == '\t':
                 continue
             if c in tokens.symbol_map:
                 return (tokens.symbol_map[c], c)
