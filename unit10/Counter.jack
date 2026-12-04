@@ -1,0 +1,16 @@
+class Counter {
+    field int i;
+    constructor Counter new() {
+        let i = 0;
+        return this;
+    }
+
+    method void inc() {
+        let i = i + 1;
+        return;
+    }
+
+    method int current() {
+        return i;
+    }
+}

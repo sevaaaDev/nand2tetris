@@ -1,0 +1,29 @@
+class Main {
+    static int a, b, c;
+    function void main() {
+        do Main.testWhile();
+        return;
+    }
+
+    function void testWhile() {
+        var int i;
+        let i = 0;
+        while (i < 5) {
+            let i = i+1;
+        }
+        let a = i;
+        return;
+    }
+
+    function void testIf(boolean _a, boolean _b) {
+        if (_a) {
+            if (_b) {
+                let b = 34;
+            }
+            let a = 69;
+        } else {
+            let c = 93;
+        }
+        return;
+    }
+}
