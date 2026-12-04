@@ -21,6 +21,8 @@ def main():
             try:
                 parse.main()
             except SyntaxError as e:
-                print(e)
+                print(str(e))
+            except LookupError as e:
+                print(str(e))
 
 main()
