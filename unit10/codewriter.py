@@ -1,4 +1,5 @@
 import tokens
+import sys
 
 # var is (segment, n, type)
 
@@ -25,17 +26,19 @@ class SymbolTable:
     def reset_local(self):
         self._table[1] = {}
         self._local_counter.reset()
-        self._arg_counter.reset(1)
+        self._arg_counter.reset()
 
     def define(self, name, segment, type):
         if segment == "static" or segment == "this":
             self.defineClass(name, segment, type)
         if segment == "local" or segment == "argument":
+            if name in self._table[0]:
+                print(f"warn: shadowing variable '{name}' that has been declared in class", file=sys.stderr)
             self.defineLocal(name, segment, type)
 
     def defineClass(self, name, segment, type):
         if name in self._table[0]:
-            raise LookupError(f"{name} already defined in scope")
+            raise LookupError(f"{name} already defined in scope class")
         if segment == "this":
             self._table[0][name] = (segment, self._field_counter.i(), type)
         if segment == "static":
@@ -43,7 +46,7 @@ class SymbolTable:
 
     def defineLocal(self, name, segment, type):
         if name in self._table[1]:
-            raise LookupError(f"{name} already defined in scope")
+            raise LookupError(f"{name} already defined in scope local")
         if segment == "argument":
             self._table[1][name] = (segment, self._arg_counter.i(), type)
         if segment == "local":
@@ -64,7 +67,7 @@ class SymbolTable:
         if var is None:
             var = self._lookup_class(name)
         if var is None:
-            raise LookupError(f"no var named {name}")
+            raise LookupError(f"no var named '{name}'")
         return var
 
     def local_count(self):
@@ -110,6 +113,7 @@ class CodeWriter:
         self._fun_kind = kind
         self._fun_return= return_type
         self.label_counter.reset()
+        self.sym_table.reset_local()
 
     def gen_label(self, prefix):
         return f"{prefix}__{self._class}.{self._fun_name}.{self.label_counter.i()}"
