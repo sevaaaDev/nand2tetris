@@ -20,6 +20,7 @@ class Parser:
     def __init__(self, lexer: Lexer, owriter):
         self.lexer = lexer
         self.lastToken = None
+        self._2lastToken = None 
         self.owriter = owriter
 
     def peek(self):
@@ -29,6 +30,7 @@ class Parser:
 
     def eat(self):
         newTok = self.lastToken
+        self._2lastToken = self.lastToken
         self.lastToken = None
         return newTok 
 
@@ -40,12 +42,14 @@ class Parser:
 
     def expect(self, *tok: str) -> str:
         if not self.check(*tok):
-            raise SyntaxError(f"expecting: {tok}, got: {self.lastToken[1]}")
+            self.lastToken = self._2lastToken
+            raise SyntaxError(f"expecting: '{tok[0] if len(tok) == 1 else tok}'")
         return self.eat()
 
     def expectRule(self, rule, msg, *arg):
         res = rule(*arg)
         if res is None:
+            self.lastToken = self._2lastToken
             raise SyntaxError(msg)
         return res
 

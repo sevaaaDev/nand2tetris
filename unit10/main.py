@@ -21,8 +21,12 @@ def main():
             try:
                 parse.main()
             except SyntaxError as e:
-                print(str(e))
+                linenum = parse.lastToken[2]
+                col = parse.lastToken[3]
+                print(f"{i}:{parse.lastToken[2]}:{parse.lastToken[3]}: syntax error")
+                print(f"{linenum} | {lex.filestr.splitlines()[linenum-1]}")
+                print("    " + " " * col + f"^ {str(e)}")
             except LookupError as e:
-                print(str(e))
+                print(f"{i}:{parse.lastToken[2]}:{parse.lastToken[3]}: {str(e)}")
 
 main()
