@@ -64,7 +64,11 @@ class Parser:
         self.expect(tokens.LEFT_BRACE)
         self.owriter.set_class(class_name[1])
         self.jack_classVarDec()
+        # INFO: the grammar below ignore misdefined function, and
+        # just assume that no further declaration happen, thus the parser
+        # naively gives missing closing brace error
         self.jack_subroutineDec()
+        self.expect(tokens.RIGHT_BRACE)
         return True
 
     def jack_classVarDec(self):
@@ -91,6 +95,9 @@ class Parser:
             self.jack_paramList()
             self.expect(tokens.RIGHT_PAREN)
             self.expectRule(self.jack_subroutineBody, "expecting subroutine body")
+        # if not self.check(tokens.RIGHT_BRACE):
+        #     self.eat()
+        #     self.expect(tokens.CONSTRUCTOR, tokens.METHOD, tokens.FUNCTION)
         return True
 
     def jack_subroutineBody(self):
